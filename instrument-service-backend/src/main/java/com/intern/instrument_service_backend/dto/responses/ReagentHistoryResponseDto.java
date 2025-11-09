@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.dto.responses;
 
-import com.intern.instrument_service_backend.entity.status.ReagentStatus;
+import com.intern.instrument_service_backend.entity.commonEnum.ReagentStatus;
 import lombok.Builder;
 import lombok.Data;
 
@@ -17,6 +17,6 @@ public class ReagentHistoryResponseDto {
     private ReagentStatus newStatus;
     private UUID receivedBy;
     private UUID operatorId;
-    private Object metadata; // Use Object or a specific DTO if metadata structure is known
+    private Object metadata;
     private LocalDateTime createdAt;
 }

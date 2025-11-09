@@ -10,7 +10,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface VendorSupplyMapper {
-    @Mapping(source = "reagent.id", target = "reagentId")
+    @Mapping(source = "vendor.id", target = "vendorId")
     VendorSupplyResponseDto toDto(VendorSupply vendorSupply);
     List<VendorSupplyResponseDto> toDtoList(List<VendorSupply> vendorSupplies);
 }

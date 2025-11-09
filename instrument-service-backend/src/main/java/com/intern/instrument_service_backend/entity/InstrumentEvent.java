@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.entity;
 
-import com.intern.instrument_service_backend.entity.status.InstrumentStatus;
+import com.intern.instrument_service_backend.entity.commonEnum.InstrumentStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,9 +23,6 @@ public class InstrumentEvent extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instrument_id", nullable = false)
     private Instrument instrument;
-
-    @Column(name = "event_type", nullable = false)
-    private String eventType;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "previous_status")

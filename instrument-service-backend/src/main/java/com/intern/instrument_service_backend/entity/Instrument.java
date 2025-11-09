@@ -1,15 +1,11 @@
 package com.intern.instrument_service_backend.entity;
 
+import com.intern.instrument_service_backend.entity.commonEnum.InstrumentStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.DynamicUpdate;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
 @Setter
@@ -18,12 +14,10 @@ import java.util.UUID;
 @DynamicUpdate
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "instruments")
-public class Instrument {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private UUID id;
+@Table(name = "instruments", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"serial_number", "model"})
+})
+public class Instrument extends AuditableEntity {
 
     @Column(nullable = false)
     private String name;
@@ -43,13 +37,5 @@ public class Instrument {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private String metadata; // Storing JSONB as String for simplicity, can be mapped to a custom object if needed
-
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+    private String metadata;
 }

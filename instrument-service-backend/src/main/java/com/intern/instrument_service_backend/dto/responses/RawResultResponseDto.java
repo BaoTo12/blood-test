@@ -8,7 +8,7 @@ import java.util.UUID;
 @Data
 public class RawResultResponseDto {
     private UUID id;
-    private UUID instrumentId; // Assuming we'll map instrument.id to instrumentId
+    private UUID instrumentId;
     private UUID runId;
     private UUID testOrderId;
     private String barcode;

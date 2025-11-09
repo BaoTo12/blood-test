@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.dto.responses;
 
-import com.intern.instrument_service_backend.entity.status.RunStatus;
+import com.intern.instrument_service_backend.entity.commonEnum.RunStatus;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,7 +10,7 @@ import java.util.UUID;
 public class TestRunResponseDto {
     private UUID id;
     private String runId;
-    private UUID instrumentId; // Assuming we'll map instrument.id to instrumentId
+    private UUID instrumentId;
     private UUID operatorId;
     private Integer totalSamples;
     private RunStatus status;

@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.entity;
 
-import com.intern.instrument_service_backend.entity.status.ConfigScope;
+import com.intern.instrument_service_backend.entity.commonEnum.ConfigScope;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,7 +35,6 @@ public class Configuration {
     @Column(nullable = false)
     private ConfigScope scope;
 
-    @Id
     @Column(name = "instrument_model")
     private String instrumentModel;
 
@@ -59,7 +58,6 @@ public class Configuration {
     public static class ConfigurationId implements Serializable {
         private String key;
         private ConfigScope scope;
-        private String instrumentModel; // Must match the field name in Configuration
 
         @Override
         public boolean equals(Object o) {
@@ -67,13 +65,12 @@ public class Configuration {
             if (o == null || getClass() != o.getClass()) return false;
             ConfigurationId that = (ConfigurationId) o;
             return Objects.equals(key, that.key) &&
-                    scope == that.scope &&
-                    Objects.equals(instrumentModel, that.instrumentModel);
+                    scope == that.scope;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(key, scope, instrumentModel);
+            return Objects.hash(key, scope);
         }
     }
 

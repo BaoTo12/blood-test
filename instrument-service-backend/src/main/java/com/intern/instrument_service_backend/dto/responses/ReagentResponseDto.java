@@ -1,7 +1,7 @@
 package com.intern.instrument_service_backend.dto.responses;
 
-import com.intern.instrument_service_backend.entity.status.ReagentStatus;
-import com.intern.instrument_service_backend.entity.status.ReagentType;
+import com.intern.instrument_service_backend.entity.commonEnum.ReagentStatus;
+import com.intern.instrument_service_backend.entity.commonEnum.ReagentType;
 import lombok.Builder;
 import lombok.Data;
 

@@ -11,7 +11,7 @@ import java.util.List;
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface RawResultMapper {
     @Mapping(source = "instrument.id", target = "instrumentId")
-    @Mapping(source = "runId.id", target = "runId") // Assuming runId in RawResult is an entity
+    @Mapping(source = "runId.id", target = "runId")
     RawResultResponseDto toDto(RawResult rawResult);
     List<RawResultResponseDto> toDtoList(List<RawResult> rawResults);
 }

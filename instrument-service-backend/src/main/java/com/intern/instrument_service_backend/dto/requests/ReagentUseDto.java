@@ -16,9 +16,9 @@ public class ReagentUseDto {
     private BigDecimal quantityUsed;
 
     @NotNull(message = "Run ID cannot be null")
-    private String runId; // Changed to String based on V1__init_schema.sql
+    private String runId;
 
-    private String testOrderId; // Optional
-    private String barcode; // Optional
-    private UUID operatorId; // Optional
+    private String testOrderId;
+    private String barcode;
+    private UUID operatorId;
 }

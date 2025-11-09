@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.dto.requests;
 
-import com.intern.instrument_service_backend.entity.InstrumentStatus;
+import com.intern.instrument_service_backend.entity.commonEnum.InstrumentStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

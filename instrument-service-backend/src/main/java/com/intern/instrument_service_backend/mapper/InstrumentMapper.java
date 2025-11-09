@@ -16,8 +16,8 @@ public interface InstrumentMapper {
 
     InstrumentResponseDto toDto(Instrument instrument);
 
-    @Mapping(target = "id", ignore = true) // ID should not be updated
-    @Mapping(target = "createdAt", ignore = true) // createdAt should not be updated
-    @Mapping(target = "updatedAt", ignore = true) // updatedAt is handled by @UpdateTimestamp
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
     void updateEntityFromDto(InstrumentUpdateDto dto, @MappingTarget Instrument instrument);
 }

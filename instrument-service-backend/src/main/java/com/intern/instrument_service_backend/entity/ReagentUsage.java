@@ -19,29 +19,21 @@ import java.time.LocalDateTime;
 @Table(name = "reagent_usage")
 public class ReagentUsage extends AuditableEntity {
 
-    @OneToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "run_id", nullable = false)
-    private TestRun runId;
+    private TestRun testRun; // Changed from runId to testRun for clarity
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instrument_id", nullable = false)
     private Instrument instrument;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reagent_id", nullable = false)
-    private Reagent reagent;
-
-    @Column(name = "test_order_id")
-    private String testOrderId;
-
-    private String barcode;
+    @JoinColumn(name = "installation_id", nullable = false)
+    private ReagentInstallation installation;
 
     @Column(name = "quantity_used", nullable = false, precision = 10, scale = 2)
     private BigDecimal quantityUsed;
 
     @Column(nullable = false, length = 20)
     private String unit;
-
-    @Column(name = "used_at", updatable = false)
-    private LocalDateTime usedAt;
 }

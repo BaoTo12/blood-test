@@ -10,9 +10,9 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ReagentUsageMapper {
-    @Mapping(source = "runId.id", target = "runId")
+    @Mapping(source = "testRun.id", target = "testRunId")
     @Mapping(source = "instrument.id", target = "instrumentId")
-    @Mapping(source = "reagent.id", target = "reagentId")
+    @Mapping(source = "installation.id", target = "installationId")
     ReagentUsageResponseDto toDto(ReagentUsage reagentUsage);
     List<ReagentUsageResponseDto> toDtoList(List<ReagentUsage> reagentUsages);
 }
