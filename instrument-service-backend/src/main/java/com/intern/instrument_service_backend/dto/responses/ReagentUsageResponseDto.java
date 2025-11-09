@@ -1,4 +1,4 @@
-package com.intern.instrument_service_backend.dto;
+package com.intern.instrument_service_backend.dto.responses;
 
 import lombok.Data;
 

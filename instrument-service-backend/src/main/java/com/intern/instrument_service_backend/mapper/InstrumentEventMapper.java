@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.mapper;
 
-import com.intern.instrument_service_backend.dto.InstrumentEventResponseDto;
+import com.intern.instrument_service_backend.dto.responses.InstrumentEventResponseDto;
 import com.intern.instrument_service_backend.entity.InstrumentEvent;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

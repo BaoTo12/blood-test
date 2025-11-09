@@ -1,4 +1,4 @@
-package com.intern.instrument_service_backend.dto;
+package com.intern.instrument_service_backend.dto.requests;
 
 import com.intern.instrument_service_backend.entity.status.ReagentType;
 import jakarta.validation.constraints.Future;

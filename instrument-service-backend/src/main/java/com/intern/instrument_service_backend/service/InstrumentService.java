@@ -1,8 +1,8 @@
 package com.intern.instrument_service_backend.service;
 
-import com.intern.instrument_service_backend.dto.InstrumentCreateDto;
-import com.intern.instrument_service_backend.dto.InstrumentResponseDto;
-import com.intern.instrument_service_backend.dto.InstrumentUpdateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
+import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
 
 import java.util.List;
 import java.util.UUID;

@@ -1,13 +1,11 @@
 package com.intern.instrument_service_backend.controller;
 
-import com.intern.instrument_service_backend.dto.InstrumentCreateDto;
-import com.intern.instrument_service_backend.dto.InstrumentResponseDto;
-import com.intern.instrument_service_backend.dto.InstrumentUpdateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
+import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
 import com.intern.instrument_service_backend.service.InstrumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

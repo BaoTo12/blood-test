@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.mapper;
 
-import com.intern.instrument_service_backend.dto.TestRunResponseDto;
+import com.intern.instrument_service_backend.dto.responses.TestRunResponseDto;
 import com.intern.instrument_service_backend.entity.TestRun;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

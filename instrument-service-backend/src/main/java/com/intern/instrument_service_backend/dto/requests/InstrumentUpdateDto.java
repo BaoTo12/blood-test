@@ -1,20 +1,14 @@
-package com.intern.instrument_service_backend.dto;
+package com.intern.instrument_service_backend.dto.requests;
 
 import com.intern.instrument_service_backend.entity.InstrumentStatus;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 @Data
-public class InstrumentResponseDto {
-    private UUID id;
+public class InstrumentUpdateDto {
     private String name;
     private String model;
     private String serialNumber;
     private String location;
     private InstrumentStatus status;
     private String metadata;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 }

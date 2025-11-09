@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.mapper;
 
-import com.intern.instrument_service_backend.dto.ReagentUsageResponseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentUsageResponseDto;
 import com.intern.instrument_service_backend.entity.ReagentUsage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

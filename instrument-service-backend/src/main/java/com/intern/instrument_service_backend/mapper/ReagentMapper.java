@@ -1,8 +1,8 @@
 package com.intern.instrument_service_backend.mapper;
 
-import com.intern.instrument_service_backend.dto.ReagentCreateDto;
-import com.intern.instrument_service_backend.dto.ReagentHistoryResponseDto;
-import com.intern.instrument_service_backend.dto.ReagentResponseDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentCreateDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentHistoryResponseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentResponseDto;
 import com.intern.instrument_service_backend.entity.Reagent;
 import com.intern.instrument_service_backend.entity.ReagentHistory;
 import com.intern.instrument_service_backend.entity.VendorSupply;

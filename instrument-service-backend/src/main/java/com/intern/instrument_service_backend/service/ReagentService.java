@@ -1,10 +1,10 @@
 package com.intern.instrument_service_backend.service;
 
-import com.intern.instrument_service_backend.dto.ReagentCreateDto;
-import com.intern.instrument_service_backend.dto.ReagentHistoryResponseDto;
-import com.intern.instrument_service_backend.dto.ReagentPatchDto;
-import com.intern.instrument_service_backend.dto.ReagentResponseDto;
-import com.intern.instrument_service_backend.dto.ReagentUseDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentCreateDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentHistoryResponseDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentPatchDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentResponseDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentUseDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

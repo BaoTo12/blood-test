@@ -1,6 +1,10 @@
 package com.intern.instrument_service_backend.controller;
 
-import com.intern.instrument_service_backend.dto.*;
+import com.intern.instrument_service_backend.dto.requests.ReagentCreateDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentPatchDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentUseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentHistoryResponseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentResponseDto;
 import com.intern.instrument_service_backend.service.ReagentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

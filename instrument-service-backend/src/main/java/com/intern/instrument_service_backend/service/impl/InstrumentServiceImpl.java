@@ -1,8 +1,8 @@
 package com.intern.instrument_service_backend.service.impl;
 
-import com.intern.instrument_service_backend.dto.InstrumentCreateDto;
-import com.intern.instrument_service_backend.dto.InstrumentResponseDto;
-import com.intern.instrument_service_backend.dto.InstrumentUpdateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
+import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
 import com.intern.instrument_service_backend.entity.Instrument;
 import com.intern.instrument_service_backend.exception.AppException;
 import com.intern.instrument_service_backend.exception.ErrorCode;
