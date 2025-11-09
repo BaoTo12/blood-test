@@ -1,14 +1,22 @@
 package com.intern.instrument_service_backend.service;
 
 import com.intern.instrument_service_backend.dto.ReagentCreateDto;
+import com.intern.instrument_service_backend.dto.ReagentHistoryResponseDto;
+import com.intern.instrument_service_backend.dto.ReagentPatchDto;
 import com.intern.instrument_service_backend.dto.ReagentResponseDto;
+import com.intern.instrument_service_backend.dto.ReagentUseDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public interface ReagentService {
-    ReagentResponseDto createReagent(UUID instrumentId, ReagentCreateDto reagentCreateDto);
-    List<ReagentResponseDto> getAllReagentsByInstrumentId(UUID instrumentId);
-    ReagentResponseDto getReagentById(UUID reagentId);
-    void deleteReagent(UUID reagentId);
+    ReagentResponseDto createReagent(UUID instrumentId, ReagentCreateDto dto);
+    ReagentResponseDto updateReagent(UUID instrumentId, UUID reagentId, ReagentPatchDto dto);
+    void removeReagent(UUID instrumentId, UUID reagentId);
+    ReagentResponseDto useReagent(UUID instrumentId, UUID reagentId, ReagentUseDto dto);
+    Page<ReagentResponseDto> getReagentsByInstrument(UUID instrumentId, Pageable pageable);
+    ReagentResponseDto getReagentById(UUID instrumentId, UUID reagentId);
+    Page<ReagentHistoryResponseDto> getReagentHistory(String vendor, LocalDateTime from, LocalDateTime to, Pageable pageable);
 }

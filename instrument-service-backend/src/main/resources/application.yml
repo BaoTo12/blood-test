@@ -1,1 +1,25 @@
-spring.application.name=instrument-service-backend
+spring:
+  application:
+    name: instrument-service-backend
+  datasource:
+    url: jdbc:postgresql://localhost:9999/${POSTGRESQL_DB:instrument-service}
+    driver-class-name: org.postgresql.Driver
+    username: ${POSTGRESQL_USER:admin}
+    password: ${POSTGRESQL_PASSWORD:admin}
+    initialization-mode: never
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+
+flyway:
+  url: jdbc:postgresql://localhost:9999/${POSTGRESQL_DB:instrument-service}
+  schemas: public
+  mixed: true
+
+server:
+  port: 8386

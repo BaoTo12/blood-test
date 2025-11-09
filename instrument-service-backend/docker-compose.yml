@@ -1,0 +1,18 @@
+version: '3.7'
+
+services:
+  database-server:
+    image: postgres:${POSTGRESQL_VERSION:-latest}
+    ports:
+      - "9999:5432"
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      - POSTGRES_DB=${POSTGRESQL_DB}
+      - POSTGRES_USER=${POSTGRESQL_USER}
+      - POSTGRES_PASSWORD=${POSTGRESQL_PASSWORD}
+    volumes:
+      - postgres_data_instrument:/var/lib/postgresql/data
+
+volumes:
+  postgres_data_instrument:

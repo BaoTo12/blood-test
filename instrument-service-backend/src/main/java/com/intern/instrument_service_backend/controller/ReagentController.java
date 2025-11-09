@@ -1,71 +1,64 @@
 package com.intern.instrument_service_backend.controller;
 
-import com.intern.instrument_service_backend.dto.ReagentCreateDto;
-import com.intern.instrument_service_backend.dto.ReagentResponseDto;
+import com.intern.instrument_service_backend.dto.*;
 import com.intern.instrument_service_backend.service.ReagentService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
+@RestController
+@RequestMapping("/api/v1/instruments/{instrumentId}/reagents")
 @RequiredArgsConstructor
-@Tag(name = "Reagents", description = "Reagent management APIs")
-public class ReagentController extends ApiV1Controller {
+public class ReagentController {
 
     private final ReagentService reagentService;
 
-    @Operation(summary = "Create a new reagent for an instrument")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Reagent created"),
-            @ApiResponse(responseCode = "400", description = "Invalid input"),
-            @ApiResponse(responseCode = "404", description = "Instrument not found")
-    })
-    @PostMapping("/instruments/{id}/reagents")
-    public ResponseEntity<ReagentResponseDto> createReagent(
-            @PathVariable("id") UUID instrumentId,
-            @Valid @RequestBody ReagentCreateDto reagentCreateDto) {
-        ReagentResponseDto createdReagent = reagentService.createReagent(instrumentId, reagentCreateDto);
+    @PostMapping
+    public ResponseEntity<ReagentResponseDto> createReagent(@PathVariable UUID instrumentId, @Valid @RequestBody ReagentCreateDto dto) {
+        ReagentResponseDto createdReagent = reagentService.createReagent(instrumentId, dto);
         return new ResponseEntity<>(createdReagent, HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Get all reagents for an instrument")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "404", description = "Instrument not found")
-    })
-    @GetMapping("/instruments/{id}/reagents")
-    public ResponseEntity<List<ReagentResponseDto>> getAllReagentsByInstrumentId(@PathVariable("id") UUID instrumentId) {
-        List<ReagentResponseDto> reagents = reagentService.getAllReagentsByInstrumentId(instrumentId);
+    @PatchMapping("/{reagentId}")
+    public ResponseEntity<ReagentResponseDto> updateReagent(@PathVariable UUID instrumentId, @PathVariable UUID reagentId, @Valid @RequestBody ReagentPatchDto dto) {
+        ReagentResponseDto updatedReagent = reagentService.updateReagent(instrumentId, reagentId, dto);
+        return ResponseEntity.ok(updatedReagent);
+    }
+
+    @DeleteMapping("/{reagentId}")
+    public ResponseEntity<Void> removeReagent(@PathVariable UUID instrumentId, @PathVariable UUID reagentId) {
+        reagentService.removeReagent(instrumentId, reagentId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{reagentId}/use")
+    public ResponseEntity<ReagentResponseDto> useReagent(@PathVariable UUID instrumentId, @PathVariable UUID reagentId, @Valid @RequestBody ReagentUseDto dto) {
+        ReagentResponseDto updatedReagent = reagentService.useReagent(instrumentId, reagentId, dto);
+        return ResponseEntity.ok(updatedReagent);
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<ReagentResponseDto>> getReagentsByInstrument(@PathVariable UUID instrumentId, Pageable pageable) {
+        Page<ReagentResponseDto> reagents = reagentService.getReagentsByInstrument(instrumentId, pageable);
         return ResponseEntity.ok(reagents);
     }
 
-    @Operation(summary = "Get a reagent by ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Successful operation"),
-            @ApiResponse(responseCode = "404", description = "Reagent not found")
-    })
-    @GetMapping("/reagents/{reagentId}")
-    public ResponseEntity<ReagentResponseDto> getReagentById(@PathVariable UUID reagentId) {
-        ReagentResponseDto reagent = reagentService.getReagentById(reagentId);
+    @GetMapping("/{reagentId}")
+    public ResponseEntity<ReagentResponseDto> getReagentById(@PathVariable UUID instrumentId, @PathVariable UUID reagentId) {
+        ReagentResponseDto reagent = reagentService.getReagentById(instrumentId, reagentId);
         return ResponseEntity.ok(reagent);
     }
 
-    @Operation(summary = "Delete a reagent by ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Reagent deleted"),
-            @ApiResponse(responseCode = "404", description = "Reagent not found")
-    })
-    @DeleteMapping("/reagents/{reagentId}")
-    public ResponseEntity<Void> deleteReagent(@PathVariable UUID reagentId) {
-        reagentService.deleteReagent(reagentId);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/history")
+    public ResponseEntity<Page<ReagentHistoryResponseDto>> getReagentHistory(@RequestParam(required = false) String vendor, @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) LocalDateTime from, @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE_TIME) LocalDateTime to, Pageable pageable) {
+        Page<ReagentHistoryResponseDto> history = reagentService.getReagentHistory(vendor, from, to, pageable);
+        return ResponseEntity.ok(history);
     }
 }
