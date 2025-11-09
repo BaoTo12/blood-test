@@ -1,6 +1,6 @@
 package com.intern.instrument_service_backend.dto;
 
-import com.intern.instrument_service_backend.entity.status.InstrumentStatus;
+import com.intern.instrument_service_backend.entity.InstrumentStatus;
 import lombok.Data;
 
 import java.time.LocalDateTime;

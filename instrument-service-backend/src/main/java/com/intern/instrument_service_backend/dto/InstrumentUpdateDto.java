@@ -1,0 +1,14 @@
+package com.intern.instrument_service_backend.dto;
+
+import com.intern.instrument_service_backend.entity.InstrumentStatus;
+import lombok.Data;
+
+@Data
+public class InstrumentUpdateDto {
+    private String name;
+    private String model;
+    private String serialNumber;
+    private String location;
+    private InstrumentStatus status;
+    private String metadata;
+}

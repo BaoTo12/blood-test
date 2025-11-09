@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
+import java.util.Optional;
+
 @Repository
 public interface InstrumentRepository extends JpaRepository<Instrument, UUID> {
+    Optional<Instrument> findBySerialNumberAndModel(String serialNumber, String model);
 }
