@@ -427,10 +427,3 @@ Below are extra flows to ensure the application covers all realistic operations 
 
 ---
 
-## Closing notes
-These additional flows complete the operational, security, integration, and administrative coverage for the instrument service. If you want, I can now:
-- Convert each flow into epics → user stories with story points and DoD
-- Generate a CSV or markdown-ready backlog for Jira import
-- Produce sequence diagrams for the trickier flows (e.g., HL7 ingestion, reagent consumption during parallel runs)
-
-Tell me which of the above you'd like turned into epics & stories next, and whether to assume soft-delete or hard-delete for instruments/raw_results when creating acceptance criteria.
