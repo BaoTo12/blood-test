@@ -11,7 +11,7 @@ public class ConfigurationResponseDto {
     private String key;
     private ConfigScope scope;
     private String instrumentModel;
-    private String value;
+    private String value; // JSON string
     private Long version;
     private Boolean isActive;
     private UUID updatedBy;

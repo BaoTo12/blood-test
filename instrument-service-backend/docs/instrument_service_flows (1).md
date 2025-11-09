@@ -412,11 +412,6 @@ Below are extra flows to ensure the application covers all realistic operations 
 - Backend: feature flag checks, config-driven toggles in `configurations`, internal metrics to observe rollout impact
 - DoD: safe rollout via flags, ability to rollback instantly, automated metrics for feature health
 
-### Flow 18 — Mobile / Offline Mode (Optional)
-**Actors:** Lab Technician (in field)
-- UI: mobile-friendly pages with offline caching for key actions (scan barcode, queue results)
-- Backend: sync endpoint to accept batched offline payloads; conflict resolution strategy for concurrent updates
-- DoD: offline queueing, sync with idempotency, tests for conflict cases
 
 ### Flow 19 — Consent, PII Handling & Data Redaction
 **Actors:** Compliance Officer
