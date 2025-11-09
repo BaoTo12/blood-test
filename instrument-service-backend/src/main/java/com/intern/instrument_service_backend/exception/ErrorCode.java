@@ -1,7 +1,9 @@
 package com.intern.instrument_service_backend.exception;
 
+import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
+@Getter
 public enum ErrorCode {
 
     // ! errors for Instrument
@@ -23,11 +25,4 @@ public enum ErrorCode {
         this.statusCode = statusCode;
     }
 
-    public int getCode() {
-        return code;
-    }
-
-    public HttpStatus getStatusCode() {
-        return statusCode;
-    }
 }
