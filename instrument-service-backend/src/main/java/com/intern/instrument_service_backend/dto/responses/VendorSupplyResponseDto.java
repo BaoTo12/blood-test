@@ -1,5 +1,6 @@
 package com.intern.instrument_service_backend.dto.responses;
 
+import com.intern.instrument_service_backend.entity.VendorSupply;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ public class VendorSupplyResponseDto {
     private String poNumber;
     private LocalDate orderDate;
     private LocalDate receiptDate;
+    private Double quantityReceived;
     private UUID receivedBy;
     private String storageLocation;
     private String status;

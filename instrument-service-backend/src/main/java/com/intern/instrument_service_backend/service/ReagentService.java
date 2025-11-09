@@ -1,7 +1,11 @@
 package com.intern.instrument_service_backend.service;
 
 import com.intern.instrument_service_backend.dto.requests.ReagentCreateDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentBatchCreateDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentInstallationCreateDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentBatchResponseDto;
 import com.intern.instrument_service_backend.dto.responses.ReagentHistoryResponseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentInstallationResponseDto;
 import com.intern.instrument_service_backend.dto.requests.ReagentPatchDto;
 import com.intern.instrument_service_backend.dto.responses.ReagentResponseDto;
 import com.intern.instrument_service_backend.dto.requests.ReagentUseDto;
@@ -12,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public interface ReagentService {
+    ReagentBatchResponseDto createReagentBatch(UUID vendorSupplyId, ReagentBatchCreateDto dto);
+    ReagentInstallationResponseDto installReagent(UUID instrumentId, ReagentInstallationCreateDto dto);
     ReagentResponseDto createReagent(UUID instrumentId, ReagentCreateDto dto);
     ReagentResponseDto updateReagent(UUID instrumentId, UUID reagentId, ReagentPatchDto dto);
     void removeReagent(UUID instrumentId, UUID reagentId);

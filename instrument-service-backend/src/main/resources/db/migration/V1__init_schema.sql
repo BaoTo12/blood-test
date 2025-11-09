@@ -40,6 +40,7 @@ CREATE TABLE vendor_supplies (
   po_number TEXT NOT NULL,
   order_date DATE NOT NULL,
   receipt_date DATE NOT NULL,
+  quantity_received DECIMAL(10,2) NOT NULL,
   
   -- Receiving information
   received_by UUID NOT NULL,

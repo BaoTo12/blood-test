@@ -3,8 +3,10 @@ package com.intern.instrument_service_backend.controller;
 import com.intern.instrument_service_backend.dto.requests.ReagentCreateDto;
 import com.intern.instrument_service_backend.dto.requests.ReagentPatchDto;
 import com.intern.instrument_service_backend.dto.requests.ReagentUseDto;
+import com.intern.instrument_service_backend.dto.requests.ReagentInstallationCreateDto;
 import com.intern.instrument_service_backend.dto.responses.ReagentHistoryResponseDto;
 import com.intern.instrument_service_backend.dto.responses.ReagentResponseDto;
+import com.intern.instrument_service_backend.dto.responses.ReagentInstallationResponseDto;
 import com.intern.instrument_service_backend.service.ReagentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +48,12 @@ public class ReagentController {
     public ResponseEntity<ReagentResponseDto> useReagent(@PathVariable UUID instrumentId, @PathVariable UUID reagentId, @Valid @RequestBody ReagentUseDto dto) {
         ReagentResponseDto updatedReagent = reagentService.useReagent(instrumentId, reagentId, dto);
         return ResponseEntity.ok(updatedReagent);
+    }
+
+    @PostMapping("/install")
+    public ResponseEntity<ReagentInstallationResponseDto> installReagent(@PathVariable UUID instrumentId, @Valid @RequestBody ReagentInstallationCreateDto dto) {
+        ReagentInstallationResponseDto installedReagent = reagentService.installReagent(instrumentId, dto);
+        return new ResponseEntity<>(installedReagent, HttpStatus.CREATED);
     }
 
     @GetMapping
