@@ -17,6 +17,7 @@ export function Sidebar({ open, onToggle }: SidebarProps) {
     { href: "/instruments", label: "Instruments", icon: "🔬" },
     { href: "/test-orders", label: "Test Orders", icon: "📋" },
     { href: "/reagents", label: "Reagents", icon: "🧪" },
+    { href: "/analytics", label: "Analytics", icon: "📈" },
     { href: "/configurations", label: "Configurations", icon: "⚙️" },
     { href: "/users", label: "Users", icon: "👥" },
     { href: "/event-logs", label: "Event Logs", icon: "📝" },

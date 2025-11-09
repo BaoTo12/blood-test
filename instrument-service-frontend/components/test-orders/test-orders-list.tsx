@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import Link from "next/link"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface TestOrder {
   id: number
@@ -23,9 +24,12 @@ interface TestOrdersListProps {
   testOrders: TestOrder[]
 }
 
+const ITEMS_PER_PAGE = 10
+
 export function TestOrdersList({ testOrders }: TestOrdersListProps) {
   const [filter, setFilter] = useState("all")
   const [searchTerm, setSearchTerm] = useState("")
+  const [currentPage, setCurrentPage] = useState(1)
 
   const statusColors = {
     Pending: "bg-gray-100 text-gray-800",
@@ -43,6 +47,19 @@ export function TestOrdersList({ testOrders }: TestOrdersListProps) {
     return matchesFilter && matchesSearch
   })
 
+  const totalPages = Math.ceil(filteredOrders.length / ITEMS_PER_PAGE)
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
+  const endIndex = startIndex + ITEMS_PER_PAGE
+  const paginatedOrders = filteredOrders.slice(startIndex, endIndex)
+
+  const handlePrevPage = () => {
+    setCurrentPage((prev) => Math.max(1, prev - 1))
+  }
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+  }
+
   return (
     <div className="space-y-6">
       {/* Search and Filters */}
@@ -51,14 +68,20 @@ export function TestOrdersList({ testOrders }: TestOrdersListProps) {
           type="text"
           placeholder="Search by patient name or ID..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value)
+            setCurrentPage(1)
+          }}
           className="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <div className="flex gap-2 flex-wrap">
           {["all", "Pending", "Processing", "Completed", "Reviewed"].map((status) => (
             <button
               key={status}
-              onClick={() => setFilter(status)}
+              onClick={() => {
+                setFilter(status)
+                setCurrentPage(1)
+              }}
               className={`px-4 py-2 rounded-lg font-medium transition ${
                 filter === status ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
               }`}
@@ -85,7 +108,7 @@ export function TestOrdersList({ testOrders }: TestOrdersListProps) {
               </tr>
             </thead>
             <tbody>
-              {filteredOrders.map((order) => (
+              {paginatedOrders.map((order) => (
                 <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="py-4 px-6">
                     <div>
@@ -118,7 +141,7 @@ export function TestOrdersList({ testOrders }: TestOrdersListProps) {
         </div>
       </Card>
 
-      {filteredOrders.length === 0 && (
+      {paginatedOrders.length === 0 && (
         <Card className="p-12">
           <div className="text-center">
             <p className="text-gray-600 text-lg">No test orders found</p>
@@ -126,8 +149,48 @@ export function TestOrdersList({ testOrders }: TestOrdersListProps) {
         </Card>
       )}
 
-      <div className="text-sm text-gray-600">
-        Showing {filteredOrders.length} of {testOrders.length} test orders
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-gray-600">
+          Showing {startIndex + 1} to {Math.min(endIndex, filteredOrders.length)} of {filteredOrders.length} test orders
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className="flex items-center gap-1 bg-transparent"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Previous
+          </Button>
+
+          <div className="flex items-center gap-1 px-3 py-2">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`w-8 h-8 rounded text-sm font-medium transition ${
+                  currentPage === page ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="flex items-center gap-1 bg-transparent"
+          >
+            Next
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
     </div>
   )

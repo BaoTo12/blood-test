@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 
 interface Reagent {
   id: number
@@ -20,10 +20,18 @@ interface ReagentsListProps {
   reagents: Reagent[]
 }
 
+const ITEMS_PER_LOAD = 6
+
 export function ReagentsList({ reagents }: ReagentsListProps) {
   const [filter, setFilter] = useState("all")
+  const [displayedItems, setDisplayedItems] = useState<Reagent[]>([])
+  const [hasMore, setHasMore] = useState(true)
+  const observerTarget = useRef<HTMLDivElement>(null)
 
-  const filteredReagents = filter === "all" ? reagents : reagents.filter((r) => r.status === filter)
+  const filteredReagents = useMemo(
+    () => (filter === "all" ? reagents : reagents.filter((r) => r.status === filter)),
+    [filter, reagents],
+  )
 
   const isExpiringSoon = (date: string) => {
     const expiry = new Date(date)
@@ -36,6 +44,36 @@ export function ReagentsList({ reagents }: ReagentsListProps) {
     return new Date(date) < new Date()
   }
 
+  useEffect(() => {
+    setDisplayedItems(filteredReagents.slice(0, ITEMS_PER_LOAD))
+    setHasMore(filteredReagents.length > ITEMS_PER_LOAD)
+  }, [filteredReagents])
+
+  const loadMore = useCallback(() => {
+    setDisplayedItems((prev) => {
+      const nextIndex = prev.length
+      const newItems = filteredReagents.slice(nextIndex, nextIndex + ITEMS_PER_LOAD)
+      setHasMore(nextIndex + ITEMS_PER_LOAD < filteredReagents.length)
+      return [...prev, ...newItems]
+    })
+  }, [filteredReagents])
+
+  useEffect(() => {
+    if (!observerTarget.current) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          loadMore()
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    observer.observe(observerTarget.current)
+    return () => observer.disconnect()
+  }, [hasMore, loadMore])
+
   return (
     <div className="space-y-6">
       {/* Filters */}
@@ -45,7 +83,7 @@ export function ReagentsList({ reagents }: ReagentsListProps) {
             key={status}
             onClick={() => setFilter(status)}
             className={`px-4 py-2 rounded-lg font-medium transition ${
-              filter === status ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+              filter === status ? "bg-red-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
             }`}
           >
             {status}
@@ -55,7 +93,7 @@ export function ReagentsList({ reagents }: ReagentsListProps) {
 
       {/* Reagents Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredReagents.map((reagent) => (
+        {displayedItems.map((reagent) => (
           <Card key={reagent.id} className="overflow-hidden hover:shadow-lg transition">
             <div className="p-6">
               <div className="flex items-start justify-between mb-4">
@@ -125,13 +163,20 @@ export function ReagentsList({ reagents }: ReagentsListProps) {
         ))}
       </div>
 
-      {filteredReagents.length === 0 && (
+      {/* Intersection observer target */}
+      {hasMore && <div ref={observerTarget} className="h-4" />}
+
+      {displayedItems.length === 0 && (
         <Card className="p-12">
           <div className="text-center">
             <p className="text-gray-600 text-lg">No reagents found</p>
           </div>
         </Card>
       )}
+
+      <div className="text-sm text-gray-600 text-center">
+        Showing {displayedItems.length} of {filteredReagents.length} reagents
+      </div>
     </div>
   )
 }

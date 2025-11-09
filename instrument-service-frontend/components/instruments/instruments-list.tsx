@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import Link from "next/link"
 
 interface Instrument {
@@ -19,8 +19,13 @@ interface InstrumentsListProps {
   instruments: Instrument[]
 }
 
+const ITEMS_PER_LOAD = 6
+
 export function InstrumentsList({ instruments }: InstrumentsListProps) {
   const [filter, setFilter] = useState("all")
+  const [displayedItems, setDisplayedItems] = useState<Instrument[]>([])
+  const [hasMore, setHasMore] = useState(true)
+  const observerTarget = useRef<HTMLDivElement>(null)
 
   const statusColors = {
     Ready: "bg-green-100 text-green-800",
@@ -30,8 +35,40 @@ export function InstrumentsList({ instruments }: InstrumentsListProps) {
     Inactive: "bg-gray-100 text-gray-800",
   }
 
-  const filteredInstruments =
-    filter === "all" ? instruments : instruments.filter((i) => i.status.toLowerCase() === filter.toLowerCase())
+  const filteredInstruments = useMemo(
+    () => (filter === "all" ? instruments : instruments.filter((i) => i.status.toLowerCase() === filter.toLowerCase())),
+    [filter, instruments],
+  )
+
+  useEffect(() => {
+    setDisplayedItems(filteredInstruments.slice(0, ITEMS_PER_LOAD))
+    setHasMore(filteredInstruments.length > ITEMS_PER_LOAD)
+  }, [filteredInstruments])
+
+  const loadMore = useCallback(() => {
+    setDisplayedItems((prev) => {
+      const nextIndex = prev.length
+      const newItems = filteredInstruments.slice(nextIndex, nextIndex + ITEMS_PER_LOAD)
+      setHasMore(nextIndex + ITEMS_PER_LOAD < filteredInstruments.length)
+      return [...prev, ...newItems]
+    })
+  }, [filteredInstruments])
+
+  useEffect(() => {
+    if (!observerTarget.current) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          loadMore()
+        }
+      },
+      { threshold: 0.1 },
+    )
+
+    observer.observe(observerTarget.current)
+    return () => observer.disconnect()
+  }, [hasMore, loadMore])
 
   return (
     <div className="space-y-6">
@@ -42,7 +79,7 @@ export function InstrumentsList({ instruments }: InstrumentsListProps) {
             key={status}
             onClick={() => setFilter(status)}
             className={`px-4 py-2 rounded-lg font-medium transition ${
-              filter === status ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+              filter === status ? "bg-red-600 text-white" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
             }`}
           >
             {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -52,7 +89,7 @@ export function InstrumentsList({ instruments }: InstrumentsListProps) {
 
       {/* Instruments Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredInstruments.map((instrument) => (
+        {displayedItems.map((instrument) => (
           <Card key={instrument.id} className="overflow-hidden hover:shadow-lg transition">
             <div className="p-6">
               <div className="flex items-start justify-between mb-4">
@@ -106,20 +143,27 @@ export function InstrumentsList({ instruments }: InstrumentsListProps) {
                     View Details
                   </Button>
                 </Link>
-                <Button className="bg-blue-600 hover:bg-blue-700">Manage</Button>
+                <Button className="bg-red-600 hover:bg-red-700">Manage</Button>
               </div>
             </div>
           </Card>
         ))}
       </div>
 
-      {filteredInstruments.length === 0 && (
+      {/* Intersection observer target */}
+      {hasMore && <div ref={observerTarget} className="h-4" />}
+
+      {displayedItems.length === 0 && (
         <Card className="p-12">
           <div className="text-center">
             <p className="text-gray-600 text-lg">No instruments found</p>
           </div>
         </Card>
       )}
+
+      <div className="text-sm text-gray-600 text-center">
+        Showing {displayedItems.length} of {filteredInstruments.length} instruments
+      </div>
     </div>
   )
 }
