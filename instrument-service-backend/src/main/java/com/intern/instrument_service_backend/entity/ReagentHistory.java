@@ -1,15 +1,23 @@
 package com.intern.instrument_service_backend.entity;
 
+import com.intern.instrument_service_backend.entity.status.ReagentStatus;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Data
+@Setter
+@Getter
+@SuperBuilder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "reagent_history")
 public class ReagentHistory extends BaseEntity {
@@ -18,19 +26,25 @@ public class ReagentHistory extends BaseEntity {
     @JoinColumn(name = "reagent_id", nullable = false)
     private Reagent reagent;
 
-    @Column(nullable = false, length = 50)
-    private String eventType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_type", nullable = false)
+    private ReagentStatus eventType;
 
-    @Column(precision = 10, scale = 2)
-    private BigDecimal quantityChange;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "previous_status")
+    private ReagentStatus previousStatus;
 
-    private UUID runId;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "new_status")
+    private ReagentStatus newStatus;
 
-    private UUID operatorId;
-
-    @CreationTimestamp
-    private LocalDateTime createdAt;
+    @Column(name = "received_by", nullable = false)
+    private UUID receivedBy;
 
     @Column(columnDefinition = "jsonb")
     private String metadata;
+
+    @CreationTimestamp
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 }
