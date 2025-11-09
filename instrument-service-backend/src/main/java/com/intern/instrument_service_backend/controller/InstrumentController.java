@@ -3,6 +3,7 @@ package com.intern.instrument_service_backend.controller;
 import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
 import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
 import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentModeUpdateDto;
 import com.intern.instrument_service_backend.service.InstrumentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,12 @@ public class InstrumentController {
     @PatchMapping("/{id}")
     public ResponseEntity<InstrumentResponseDto> updateInstrument(@PathVariable UUID id, @Valid @RequestBody InstrumentUpdateDto dto) {
         InstrumentResponseDto updatedInstrument = instrumentService.updateInstrument(id, dto);
+        return ResponseEntity.ok(updatedInstrument);
+    }
+
+    @PatchMapping("/{id}/mode")
+    public ResponseEntity<InstrumentResponseDto> changeInstrumentMode(@PathVariable UUID id, @Valid @RequestBody InstrumentModeUpdateDto dto) {
+        InstrumentResponseDto updatedInstrument = instrumentService.changeInstrumentMode(id, dto);
         return ResponseEntity.ok(updatedInstrument);
     }
 

@@ -69,7 +69,6 @@ Assumptions:
 #### 2.3 View instruments / status
 - Query: SELECT from `instruments` with JOINs to latest reagent_installations and aggregated reagent levels
 - Indexes: `idx_instruments_status`, `idx_instruments_serial_model` assist queries
-- DoD: pagination, filters (status, model, location), 200ms response SLA for first page
 
 #### 2.4 Auto-delete deactivated instrument
 - Scheduled job (cron) checks `instruments` with `status = 'INACTIVE'` and `updated_at < now() - interval '90 days'` (SRS says 3 months)
@@ -78,6 +77,33 @@ Assumptions:
 - DoD: scheduled task logged, deletion audited, cancellation when re-activated
 
 ---
+
+
+## 6. Flow 5 — Reagent Lifecycle
+**Actors:** Lab Technician, Vendor, System
+
+### 6.1 Vendor supply intake
+- UI: Add Vendor Supply (PO number, order_date, receipt_date, received_by, quantities)
+- For each reagent lot received: INSERT INTO `reagent_batches` (vendor_supply_id, reagent_type, lot_number, expiry_date, total_quantity, remaining_quantity, unit)
+- Optionally create `vendor_supplies` record linking to `reagent_batches`
+
+### 6.2 Install reagent on instrument
+- UI: Instrument → Reagents → Install new reagent (choose batch)
+- Validations: expiry_date > today, installed_quantity <= batch.remaining_quantity
+- DB actions:
+    - INSERT INTO `reagent_installations` (instrument_id, batch_id, status='INSTALLED', installed_quantity, current_quantity, unit)
+    - UPDATE `reagent_batches` SET remaining_quantity = remaining_quantity - installed_quantity
+    - INSERT INTO `reagent_history` (installation_id, previous_status, new_status, operator_id)
+
+### 6.3 Use reagent (during runs)
+- For each sample, INSERT `reagent_usage` and UPDATE `reagent_installations.current_quantity`
+- When `current_quantity` approaches thresholds, generate alert levels (LOW/CRITICAL)
+
+### 6.4 Remove / replace reagent
+- UI: Mark as `NOT_IN_USE` or `REMOVED`
+- DB: UPDATE `reagent_installations` status and set `removed_at` as appropriate
+- Append `reagent_history`
+
 
 ## 3. Flow 2 — Test Run (Start → Process → Complete)
 **Actors:** Lab Technician (operator), System (automation)
@@ -160,31 +186,6 @@ For each sample (loop):
 - Alert to admin if count of older-than-retention but `can_delete = false` > 0
 
 ---
-
-## 6. Flow 5 — Reagent Lifecycle
-**Actors:** Lab Technician, Vendor, System
-
-### 6.1 Vendor supply intake
-- UI: Add Vendor Supply (PO number, order_date, receipt_date, received_by, quantities)
-- For each reagent lot received: INSERT INTO `reagent_batches` (vendor_supply_id, reagent_type, lot_number, expiry_date, total_quantity, remaining_quantity, unit)
-- Optionally create `vendor_supplies` record linking to `reagent_batches`
-
-### 6.2 Install reagent on instrument
-- UI: Instrument → Reagents → Install new reagent (choose batch)
-- Validations: expiry_date > today, installed_quantity <= batch.remaining_quantity
-- DB actions:
-  - INSERT INTO `reagent_installations` (instrument_id, batch_id, status='INSTALLED', installed_quantity, current_quantity, unit)
-  - UPDATE `reagent_batches` SET remaining_quantity = remaining_quantity - installed_quantity
-  - INSERT INTO `reagent_history` (installation_id, previous_status, new_status, operator_id)
-
-### 6.3 Use reagent (during runs)
-- For each sample, INSERT `reagent_usage` and UPDATE `reagent_installations.current_quantity`
-- When `current_quantity` approaches thresholds, generate alert levels (LOW/CRITICAL)
-
-### 6.4 Remove / replace reagent
-- UI: Mark as `NOT_IN_USE` or `REMOVED`
-- DB: UPDATE `reagent_installations` status and set `removed_at` as appropriate
-- Append `reagent_history`
 
 ---
 
