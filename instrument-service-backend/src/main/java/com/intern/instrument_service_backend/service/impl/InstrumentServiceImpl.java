@@ -1,7 +1,6 @@
 package com.intern.instrument_service_backend.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.intern.instrument_service_backend.dto.events.InstrumentEventPayload;
 import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
 import com.intern.instrument_service_backend.dto.requests.InstrumentModeUpdateDto;
 import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
@@ -23,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,8 +50,8 @@ public class InstrumentServiceImpl implements InstrumentService {
             throw new AppException(ErrorCode.DUPLICATE_INSTRUMENT, "Instrument with serial number '" + dto.getSerialNumber() + "' and model '" + dto.getModel() + "' already exists.");
         }
 
-        // Validate if model is allowed in configuration
-        // Check for SPECIFIC configuration for reagent_usage for this model
+        // TODO: Validate if model is allowed in configuration
+        // TODO: Check for SPECIFIC configuration for reagent_usage for this model
 //        boolean modelConfigExists = configurationRepository.findByKeyAndScopeAndInstrumentModel("reagent_usage", ConfigScope.SPECIFIC, dto.getModel()).isPresent();
 //        if (!modelConfigExists) {
 //            // If no SPECIFIC config, check for a GENERAL config for reagent_usage

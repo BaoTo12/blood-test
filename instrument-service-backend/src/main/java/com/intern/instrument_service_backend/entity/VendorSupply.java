@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -39,6 +40,8 @@ public class VendorSupply extends AuditableEntity {
 
     @Column(name = "received_by", nullable = false)
     private UUID receivedBy;
+    @Column(name = "quantity_received", nullable = false)
+    private BigDecimal quantityReceived;
 
     @Column(name = "storage_location")
     private String storageLocation;

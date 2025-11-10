@@ -13,4 +13,6 @@ public interface InstrumentEventMapper {
     @Mapping(source = "instrument.id", target = "instrumentId")
     InstrumentEventResponseDto toDto(InstrumentEvent instrumentEvent);
     List<InstrumentEventResponseDto> toDtoList(List<InstrumentEvent> instrumentEvents);
+
+
 }

@@ -12,14 +12,15 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/instruments/{instrumentId}/reagents")
+@RequestMapping("/api/v1/reagents")
 @RequiredArgsConstructor
 public class ReagentController {
 
     private final ReagentService reagentService;
 
-    @PostMapping("/install")
-    public ResponseEntity<ReagentInstallationResponseDto> installReagent(@PathVariable UUID instrumentId, @Valid @RequestBody ReagentInstallationCreateDto dto) {
+    @PostMapping("/{instrumentId}/install")
+    public ResponseEntity<ReagentInstallationResponseDto> installReagent
+            (@PathVariable UUID instrumentId, @Valid @RequestBody ReagentInstallationCreateDto dto) {
         ReagentInstallationResponseDto installedReagent = reagentService.installReagent(instrumentId, dto);
         return new ResponseEntity<>(installedReagent, HttpStatus.CREATED);
     }

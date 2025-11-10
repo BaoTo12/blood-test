@@ -21,12 +21,6 @@ CREATE TABLE vendors (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Sample vendor data
-INSERT INTO vendors (name, contact_person, phone_number, email, address) VALUES
-('Sysmex Corporation', 'John Doe', '+1-123-456-7890', 'john.doe@sysmex.com', '123 Sysmex Way, City, Country'),
-('Siemens Healthineers', 'Jane Smith', '+1-987-654-3210', 'jane.smith@siemens-healthineers.com', '456 Siemens Blvd, City, Country'),
-('Roche Diagnostics', 'Peter Jones', '+1-555-123-4567', 'peter.jones@roche.com', '789 Roche Lane, City, Country');
-
 -- ============================================================================================================================
 -- VENDOR SUPPLIES TABLE
 -- ============================================================================================================================
@@ -195,7 +189,7 @@ ALTER TABLE vendor_supplies
 CREATE TABLE reagent_installations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   instrument_id UUID NOT NULL REFERENCES instruments(id) ON DELETE CASCADE,
-  batch_id UUID NOT NULL REFERENCES reagent_batches(id) ON DELETE RESTRICT,
+  reagent_batch_id UUID NOT NULL REFERENCES reagent_batches(id) ON DELETE RESTRICT,
   status reagent_status NOT NULL DEFAULT 'INSTALLED',
   installed_quantity DECIMAL(10,2) NOT NULL,
   current_quantity DECIMAL(10,2) NOT NULL,
@@ -207,7 +201,7 @@ CREATE TABLE reagent_installations (
 );
 
 CREATE INDEX idx_installations_instrument ON reagent_installations(instrument_id);
-CREATE INDEX idx_installations_batch ON reagent_installations(batch_id);
+CREATE INDEX idx_installations_batch ON reagent_installations(reagent_batch_id);
 CREATE INDEX idx_installations_status ON reagent_installations(status);
 
 -- ============================================================================================================================
@@ -238,7 +232,6 @@ CREATE TABLE reagent_history (
   new_status reagent_status,
   operator_id UUID,
   metadata JSONB,
-  received_by UUID NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -273,26 +266,5 @@ CREATE INDEX idx_configurations_model ON configurations(instrument_model) WHERE 
 CREATE INDEX idx_configurations_active ON configurations(is_active);
 
 
--- ============================================================================================================================
--- SAMPLE DATA
--- ============================================================================================================================
 
--- GENERAL configurations (áp dụng cho tất cả)
-INSERT INTO configurations (key, scope, value, updated_by) VALUES
-('lockout_policy', 'GENERAL', '{"max_attempts": 5}', '00000000-0000-0000-0000-000000000001'),
-('session_timeout', 'GENERAL', '{"minutes": 15}', '00000000-0000-0000-0000-000000000001'),
-('ai_auto_review', 'GENERAL', '{"enabled": false}', '00000000-0000-0000-0000-000000000001'),
-('password_policy', 'GENERAL', '{"min_length": 8, "require_uppercase": true, "require_lowercase": true, "require_numbers": true}', '00000000-0000-0000-0000-000000000001'),
-('expired_password', 'GENERAL', '{"days": 90}', '00000000-0000-0000-0000-000000000001'),
-('automatic_deactivation', 'GENERAL', '{"days": 30}', '00000000-0000-0000-0000-000000000001');
-
--- SPECIFIC configurations (cho từng model máy cụ thể)
-INSERT INTO configurations (key, scope, instrument_model, value, updated_by) VALUES
-('reagent_usage', 'SPECIFIC', 'Sysmex XN-Series',
- '{"diluent": "1-2ml", "lysing": "50-200μL", "staining": "50-100μL", "clotting": "50-100μL", "cleaner": "1-2ml"}',
- '00000000-0000-0000-0000-000000000001'),
-
-('wbc_normal_range', 'SPECIFIC', 'Mindray BC-Series',
- '{"min": 4000, "max": 10000, "unit": "cells/μL"}',
- '00000000-0000-0000-0000-000000000001');
 

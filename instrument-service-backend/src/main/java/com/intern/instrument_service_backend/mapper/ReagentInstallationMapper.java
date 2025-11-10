@@ -9,7 +9,7 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface ReagentInstallationMapper {
-    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "reagentBatch", ignore = true)
     @Mapping(target = "instrument", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "currentQuantity", ignore = true)
