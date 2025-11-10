@@ -1,20 +1,17 @@
 package com.intern.instrument_service_backend.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
-import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
-import com.intern.instrument_service_backend.dto.requests.InstrumentModeUpdateDto;
-import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
 import com.intern.instrument_service_backend.dto.events.InstrumentEventPayload;
-import com.intern.instrument_service_backend.entity.Configuration;
+import com.intern.instrument_service_backend.dto.requests.InstrumentCreateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentModeUpdateDto;
+import com.intern.instrument_service_backend.dto.requests.InstrumentUpdateDto;
+import com.intern.instrument_service_backend.dto.responses.InstrumentResponseDto;
 import com.intern.instrument_service_backend.entity.Instrument;
 import com.intern.instrument_service_backend.entity.InstrumentEvent;
-import com.intern.instrument_service_backend.entity.commonEnum.ConfigScope;
 import com.intern.instrument_service_backend.entity.commonEnum.InstrumentStatus;
 import com.intern.instrument_service_backend.entity.commonEnum.RunStatus;
 import com.intern.instrument_service_backend.exception.AppException;
 import com.intern.instrument_service_backend.exception.ErrorCode;
-
 import com.intern.instrument_service_backend.mapper.InstrumentMapper;
 import com.intern.instrument_service_backend.repository.ConfigurationRepository;
 import com.intern.instrument_service_backend.repository.InstrumentEventRepository;
@@ -55,61 +52,44 @@ public class InstrumentServiceImpl implements InstrumentService {
             throw new AppException(ErrorCode.DUPLICATE_INSTRUMENT, "Instrument with serial number '" + dto.getSerialNumber() + "' and model '" + dto.getModel() + "' already exists.");
         }
 
-        // 2. Validate if model is allowed in configuration (optional as per flow doc)
+        // Validate if model is allowed in configuration
         // Check for SPECIFIC configuration for reagent_usage for this model
-        boolean modelConfigExists = configurationRepository.findByKeyAndScopeAndInstrumentModel("reagent_usage", ConfigScope.SPECIFIC, dto.getModel()).isPresent();
-        if (!modelConfigExists) {
-            // If no SPECIFIC config, check for a GENERAL config for reagent_usage
-            modelConfigExists = configurationRepository.findByKeyAndScope("reagent_usage", ConfigScope.GENERAL).isPresent();
-        }
-        if (!modelConfigExists) {
-            log.warn("Instrument model '{}' is not configured for reagent usage. Creation blocked.", dto.getModel());
-            throw new AppException(ErrorCode.INVALID_INSTRUMENT_MODEL, "Instrument model '" + dto.getModel() + "' is not configured in the system.");
-        }
+//        boolean modelConfigExists = configurationRepository.findByKeyAndScopeAndInstrumentModel("reagent_usage", ConfigScope.SPECIFIC, dto.getModel()).isPresent();
+//        if (!modelConfigExists) {
+//            // If no SPECIFIC config, check for a GENERAL config for reagent_usage
+//            modelConfigExists = configurationRepository.findByKeyAndScope("reagent_usage", ConfigScope.GENERAL).isPresent();
+//        }
+//        if (!modelConfigExists) {
+//            log.warn("Instrument model '{}' is not configured for reagent usage. Creation blocked.", dto.getModel());
+//            throw new AppException(ErrorCode.INVALID_INSTRUMENT_MODEL, "Instrument model '" + dto.getModel() + "' is not configured in the system.");
+//        }
 
-        // 3. Create and save the instrument
+        // ? Create and save the instrument
+
         Instrument instrument = instrumentMapper.toEntity(dto);
         log.info("Saving new instrument: {}", instrument);
         instrument = instrumentRepository.save(instrument);
         log.info("Instrument created successfully with ID: {}", instrument.getId());
 
-        // 4. Insert into instrument_events
+        // ? Insert into instrument_events
         try {
-            InstrumentEvent instrumentEvent = new InstrumentEvent();
-            instrumentEvent.setId(instrument.getId());
-            instrumentEvent.setPreviousStatus(null); // No previous status for creation
-            instrumentEvent.setNewStatus(instrument.getStatus());
-            instrumentEvent.setReason("New instrument added");
-            instrumentEvent.setQcPassed(null); // Not applicable for INSTRUMENT_ADDED
-            // Placeholder for actor - replace with actual user ID from security context
-            instrumentEvent.setActor(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-            instrumentEvent.setCreatedAt(LocalDateTime.now());
-
-            // Create payload for the event
-            String payload = objectMapper.writeValueAsString(
-                new InstrumentEventPayload(
-                    "INSTRUMENT_ADDED",
-                    instrument.getId(),
-                    instrument.getName(),
-                    instrument.getModel(),
-                    instrument.getSerialNumber(),
-                    instrument.getLocation(),
-                    instrument.getStatus().name()
-                )
-            );
-            instrumentEvent.setPayload(payload);
+            InstrumentEvent instrumentEvent = InstrumentEvent.builder()
+                    .instrument(instrument)
+                    .previousStatus(null)
+                    .newStatus(instrument.getStatus())
+                    .reason("Add new instrument")
+                    .qcPassed(null)
+                    .actor(UUID.fromString("00000000-0000-0000-0000-000000000001")) // ? change later
+                    .build();
 
             instrumentEventRepository.save(instrumentEvent);
             log.info("InstrumentEvent 'INSTRUMENT_ADDED' logged for instrument ID: {}", instrument.getId());
         } catch (Exception e) {
             log.error("Failed to log INSTRUMENT_ADDED event for instrument ID: {}", instrument.getId(), e);
-            // Depending on business requirements, you might want to re-throw or handle this more gracefully
         }
 
         // 5. Publish event to message broker (placeholder)
         // TODO: Integrate with message broker (e.g., Kafka, RabbitMQ) to publish instrument.events
-        // Example: messageBrokerService.publish("instrument.events", new InstrumentAddedEvent(instrument.getId()));
-
         return instrumentMapper.toDto(instrument);
     }
 
@@ -167,7 +147,7 @@ public class InstrumentServiceImpl implements InstrumentService {
         InstrumentStatus oldStatus = instrument.getStatus();
         InstrumentStatus newStatus = dto.getNewStatus();
 
-        // Validations based on flow document
+        // validation when change to maintenance
         if (newStatus == InstrumentStatus.MAINTENANCE) {
             if (dto.getReason() == null || dto.getReason().isBlank()) {
                 throw new AppException(ErrorCode.VALIDATION_ERROR, "Reason is required when changing instrument status to MAINTENANCE.");
@@ -178,15 +158,10 @@ public class InstrumentServiceImpl implements InstrumentService {
                 throw new AppException(ErrorCode.INVALID_INSTRUMENT_STATUS_TRANSITION, "Cannot change instrument to MAINTENANCE while there are active running tests.");
             }
         } else if (newStatus == InstrumentStatus.READY) {
-            // Transition to READY requires reagent sufficiency & QC flags if enforced
-            // For now, we'll just check if qcPassed is provided. Reagent sufficiency check is more complex.
-            if (dto.getQcPassed() == null) {
-                throw new AppException(ErrorCode.VALIDATION_ERROR, "QC status (qcPassed) is required when changing instrument status to READY.");
+            // Transition to READY requires QC check
+            if (dto.getQcPassed() == null || !dto.getQcPassed()) {
+                throw new AppException(ErrorCode.VALIDATION_ERROR, "QC status (qcPassed) check is not valid  when changing instrument status to READY.");
             }
-            if (!dto.getQcPassed()) {
-                throw new AppException(ErrorCode.VALIDATION_ERROR, "Instrument cannot be set to READY if QC check failed.");
-            }
-            // TODO: Implement reagent sufficiency check based on configurations and reagent_installations
         }
 
         instrument.setStatus(newStatus);
@@ -195,29 +170,14 @@ public class InstrumentServiceImpl implements InstrumentService {
 
         // Insert into instrument_events
         try {
-            InstrumentEvent instrumentEvent = new InstrumentEvent();
-            instrumentEvent.setId(instrument.getId());
-            instrumentEvent.setPreviousStatus(oldStatus);
-            instrumentEvent.setNewStatus(newStatus);
-            instrumentEvent.setReason(dto.getReason());
-            instrumentEvent.setQcPassed(dto.getQcPassed());
-            // Placeholder for actor - replace with actual user ID from security context
-            instrumentEvent.setActor(UUID.fromString("00000000-0000-0000-0000-000000000001"));
-            instrumentEvent.setCreatedAt(LocalDateTime.now());
-
-            // Create payload for the event
-            String payload = objectMapper.writeValueAsString(
-                new InstrumentEventPayload(
-                    "INSTRUMENT_MODE_CHANGE",
-                    instrument.getId(),
-                    instrument.getName(),
-                    instrument.getModel(),
-                    instrument.getSerialNumber(),
-                    instrument.getLocation(),
-                    newStatus.name()
-                )
-            );
-            instrumentEvent.setPayload(payload);
+            InstrumentEvent instrumentEvent = InstrumentEvent.builder()
+                    .instrument(instrument)
+                    .previousStatus(oldStatus)
+                    .newStatus(newStatus)
+                    .reason(dto.getReason())
+                    .qcPassed(dto.getQcPassed())
+                    .actor(UUID.fromString("00000000-0000-0000-0000-000000000001")) // ? change later
+                    .build();
 
             instrumentEventRepository.save(instrumentEvent);
             log.info("InstrumentEvent 'INSTRUMENT_MODE_CHANGE' logged for instrument ID: {}", instrument.getId());
@@ -225,10 +185,8 @@ public class InstrumentServiceImpl implements InstrumentService {
             log.error("Failed to log INSTRUMENT_MODE_CHANGE event for instrument ID: {}", instrument.getId(), e);
         }
 
-        // Publish event to message broker (placeholder)
+        // Publish event to message broker
         // TODO: Integrate with message broker (e.g., Kafka, RabbitMQ) to publish instrument.mode.change
-        // Example: messageBrokerService.publish("instrument.mode.change", new InstrumentModeChangeEvent(instrument.getId(), oldStatus, newStatus));
-
         return instrumentMapper.toDto(instrument);
     }
 
@@ -243,4 +201,6 @@ public class InstrumentServiceImpl implements InstrumentService {
         instrumentRepository.deleteById(id);
         log.info("Instrument with ID: {} deleted successfully.", id);
     }
+
+
 }

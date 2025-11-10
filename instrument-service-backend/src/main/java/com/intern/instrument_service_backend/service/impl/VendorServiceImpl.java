@@ -25,30 +25,25 @@ public class VendorServiceImpl implements VendorService {
     private final VendorSupplyRepository vendorSupplyRepository;
     private final VendorSupplyMapper vendorSupplyMapper;
 
-@Service
-@RequiredArgsConstructor
-public class VendorServiceImpl implements VendorService {
-
-    private final VendorRepository vendorRepository;
-
     @Override
     @Transactional
     public VendorSupplyResponseDto createVendorSupply(VendorSupplyCreateDto dto) {
         // 1. Validate vendor existence
-        vendorRepository.findById(dto.getVendorId())
-                .orElseThrow(() -> new AppException(ErrorCode.ENTITY_NOT_FOUND, "Vendor not found with ID: " + dto.getVendorId()));
-
-        // 2. Map DTO to entity
-        VendorSupply vendorSupply = vendorSupplyMapper.toEntity(dto);
-        vendorSupply.setStatus("RECEIVED"); // Default status
-
-        // 3. Save vendor supply
-        vendorSupply = vendorSupplyRepository.save(vendorSupply);
-
-        // 4. Log event (placeholder for now)
-        // TODO: Log a VendorSupplyCreated event, possibly using InstrumentEvent or a new VendorSupplyEvent table
-
-        return vendorSupplyMapper.toDto(vendorSupply);
+//        vendorRepository.findById(dto.getVendorId())
+//                .orElseThrow(() -> new AppException(ErrorCode.ENTITY_NOT_FOUND, "Vendor not found with ID: " + dto.getVendorId()));
+//
+//        // 2. Map DTO to entity
+//        VendorSupply vendorSupply = vendorSupplyMapper.toEntity(dto);
+//        vendorSupply.setStatus("RECEIVED"); // Default status
+//
+//        // 3. Save vendor supply
+//        vendorSupply = vendorSupplyRepository.save(vendorSupply);
+//
+//        // 4. Log event (placeholder for now)
+//        // TODO: Log a VendorSupplyCreated event, possibly using InstrumentEvent or a new VendorSupplyEvent table
+//
+//        return vendorSupplyMapper.toDto(vendorSupply);
+        return null;
     }
 
     @Override

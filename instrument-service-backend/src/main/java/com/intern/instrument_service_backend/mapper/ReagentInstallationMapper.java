@@ -10,17 +10,19 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface ReagentInstallationMapper {
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "instrumentId", ignore = true)
+    @Mapping(target = "instrument", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "currentQuantity", ignore = true)
     @Mapping(target = "installedAt", ignore = true)
     @Mapping(target = "removedAt", ignore = true)
     ReagentInstallation toEntity(ReagentInstallationCreateDto dto);
+
+
     ReagentInstallationResponseDto toDto(ReagentInstallation entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "instrumentId", ignore = true)
-    @Mapping(target = "batchId", ignore = true)
+    @Mapping(target = "instrument", ignore = true)
+    @Mapping(target = "reagentBatch", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "installedQuantity", ignore = true)
     @Mapping(target = "currentQuantity", ignore = true)

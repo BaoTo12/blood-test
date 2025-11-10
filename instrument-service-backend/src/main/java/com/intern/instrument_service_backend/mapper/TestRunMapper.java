@@ -20,7 +20,7 @@ public interface TestRunMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "runId", ignore = true)
-    @Mapping(target = "instrumentId", ignore = true)
+    @Mapping(target = "instrument", ignore = true)
     @Mapping(target = "operatorId", ignore = true)
     @Mapping(target = "startedAt", ignore = true)
     @Mapping(target = "completedAt", ignore = true)

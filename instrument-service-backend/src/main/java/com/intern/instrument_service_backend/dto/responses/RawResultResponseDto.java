@@ -1,5 +1,6 @@
 package com.intern.instrument_service_backend.dto.responses;
 
+import com.intern.instrument_service_backend.entity.TestRun;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -9,7 +10,7 @@ import java.util.UUID;
 public class RawResultResponseDto {
     private UUID id;
     private UUID instrumentId;
-    private UUID runId;
+    private TestRun runId;
     private UUID testOrderId;
     private String barcode;
     private String hl7Message;

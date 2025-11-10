@@ -31,28 +31,29 @@ public class ConfigurationServiceImpl implements ConfigurationService {
     @Override
     @Transactional
     public ConfigurationResponseDto createConfiguration(ConfigurationCreateDto dto) {
-        // Validate if SPECIFIC scope has instrumentModel
-        if (dto.getScope() == ConfigScope.SPECIFIC && (dto.getInstrumentModel() == null || dto.getInstrumentModel().isBlank())) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR, "Instrument model is required for SPECIFIC configurations.");
-        }
-        // Validate if GENERAL scope does not have instrumentModel
-        if (dto.getScope() == ConfigScope.GENERAL && dto.getInstrumentModel() != null && !dto.getInstrumentModel().isBlank()) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR, "Instrument model should not be provided for GENERAL configurations.");
-        }
-
-        // Check for uniqueness (key, scope, instrumentModel)
-        Optional<Configuration> existingConfig = configurationRepository.findByKeyAndScopeAndInstrumentModel(dto.getKey(), dto.getScope(), dto.getInstrumentModel());
-        if (existingConfig.isPresent()) {
-            throw new AppException(ErrorCode.DUPLICATE_CONFIGURATION, "Configuration with key '" + dto.getKey() + "', scope '" + dto.getScope() + "' and instrument model '" + dto.getInstrumentModel() + "' already exists.");
-        }
-
-        Configuration configuration = configurationMapper.toEntity(dto);
-        configuration.setCreatedAt(LocalDateTime.now());
-        configuration.setUpdatedAt(LocalDateTime.now());
-        configuration.setVersion(1L);
-        configuration.setIsActive(true); // Default to active
-        configuration = configurationRepository.save(configuration);
-        return configurationMapper.toDto(configuration);
+//        // Validate if SPECIFIC scope has instrumentModel
+//        if (dto.getScope() == ConfigScope.SPECIFIC && (dto.getInstrumentModel() == null || dto.getInstrumentModel().isBlank())) {
+//            throw new AppException(ErrorCode.VALIDATION_ERROR, "Instrument model is required for SPECIFIC configurations.");
+//        }
+//        // Validate if GENERAL scope does not have instrumentModel
+//        if (dto.getScope() == ConfigScope.GENERAL && dto.getInstrumentModel() != null && !dto.getInstrumentModel().isBlank()) {
+//            throw new AppException(ErrorCode.VALIDATION_ERROR, "Instrument model should not be provided for GENERAL configurations.");
+//        }
+//
+//        // Check for uniqueness (key, scope, instrumentModel)
+//        Optional<Configuration> existingConfig = configurationRepository.findByKeyAndScopeAndInstrumentModel(dto.getKey(), dto.getScope(), dto.getInstrumentModel());
+//        if (existingConfig.isPresent()) {
+//            throw new AppException(ErrorCode.DUPLICATE_CONFIGURATION, "Configuration with key '" + dto.getKey() + "', scope '" + dto.getScope() + "' and instrument model '" + dto.getInstrumentModel() + "' already exists.");
+//        }
+//
+//        Configuration configuration = configurationMapper.toEntity(dto);
+//        configuration.setCreatedAt(LocalDateTime.now());
+//        configuration.setUpdatedAt(LocalDateTime.now());
+//        configuration.setVersion(1L);
+//        configuration.setIsActive(true); // Default to active
+//        configuration = configurationRepository.save(configuration);
+//        return configurationMapper.toDto(configuration);
+        return null;
     }
 
     @Override
@@ -84,14 +85,15 @@ public class ConfigurationServiceImpl implements ConfigurationService {
     @Override
     @Transactional
     public ConfigurationResponseDto updateConfiguration(String key, ConfigScope scope, String instrumentModel, ConfigurationUpdateDto dto) {
-        Configuration configuration = configurationRepository.findByKeyAndScopeAndInstrumentModel(key, scope, instrumentModel)
-                .orElseThrow(() -> new AppException(ErrorCode.ENTITY_NOT_FOUND, "Configuration not found for key: " + key + ", scope: " + scope + ", model: " + instrumentModel));
-
-        configurationMapper.updateEntityFromDto(dto, configuration);
-        configuration.setUpdatedAt(LocalDateTime.now());
-        configuration.setVersion(configuration.getVersion() + 1);
-        configuration = configurationRepository.save(configuration);
-        return configurationMapper.toDto(configuration);
+//        Configuration configuration = configurationRepository.findByKeyAndScopeAndInstrumentModel(key, scope, instrumentModel)
+//                .orElseThrow(() -> new AppException(ErrorCode.ENTITY_NOT_FOUND, "Configuration not found for key: " + key + ", scope: " + scope + ", model: " + instrumentModel));
+//
+//        configurationMapper.updateEntityFromDto(dto, configuration);
+//        configuration.setUpdatedAt(LocalDateTime.now());
+//        configuration.setVersion(configuration.getVersion() + 1);
+//        configuration = configurationRepository.save(configuration);
+//        return configurationMapper.toDto(configuration);
+        return null;
     }
 
     @Override

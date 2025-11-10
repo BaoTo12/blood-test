@@ -8,7 +8,7 @@ CREATE TYPE reagent_type AS ENUM ('DILUENT', 'LYSING', 'STAINING', 'CLOTTING', '
 CREATE TYPE run_status AS ENUM ('PENDING', 'RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED');
 
 -- ============================================================================================================================
--- VENDORS TABLE (Must be created first as it's referenced by vendor_supplies)
+-- VENDORS TABLE
 -- ============================================================================================================================
 CREATE TABLE vendors (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -33,9 +33,9 @@ INSERT INTO vendors (name, contact_person, phone_number, email, address) VALUES
 CREATE TABLE vendor_supplies (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   
-  -- Vendor details
+  -- Vendor and reagent details
   vendor_id UUID NOT NULL REFERENCES vendors(id) ON DELETE RESTRICT,
-  
+  reagent_batch_id UUID NOT NULL,
   -- Order information
   po_number TEXT NOT NULL,
   order_date DATE NOT NULL,
@@ -97,7 +97,7 @@ CREATE INDEX idx_events_instrument_id ON instrument_events(instrument_id);
 CREATE INDEX idx_events_created_at ON instrument_events(created_at DESC);
 
 -- ============================================================================================================================
--- TEST RUNS TABLE (Must be before raw_results and reagent_usage)
+-- TEST RUNS TABLE
 -- ============================================================================================================================
 CREATE TABLE test_runs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -165,7 +165,6 @@ CREATE INDEX idx_raw_results_created_at ON raw_results(created_at DESC);
 -- ============================================================================================================================
 CREATE TABLE reagent_batches (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  vendor_supply_id UUID NOT NULL REFERENCES vendor_supplies(id) ON DELETE RESTRICT,
 
   -- Reagent info
   reagent_type reagent_type NOT NULL,
@@ -183,12 +182,13 @@ CREATE TABLE reagent_batches (
   CONSTRAINT chk_total_positive CHECK (total_quantity > 0)
 );
 
-CREATE INDEX idx_reagent_batches_vendor_supply ON reagent_batches(vendor_supply_id);
 CREATE INDEX idx_reagent_batches_lot_number ON reagent_batches(lot_number);
 CREATE INDEX idx_reagent_batches_expiry_date ON reagent_batches(expiry_date);
 CREATE INDEX idx_reagent_batches_type ON reagent_batches(reagent_type);
 
-
+ALTER TABLE vendor_supplies
+    ADD CONSTRAINT fk_reagent_batch_id
+    FOREIGN KEY (reagent_batch_id) REFERENCES reagent_batches(id);
 -- ============================================================================================================================
 -- REAGENT INSTALLATIONS TABLE
 -- ============================================================================================================================
@@ -294,21 +294,5 @@ INSERT INTO configurations (key, scope, instrument_model, value, updated_by) VAL
 
 ('wbc_normal_range', 'SPECIFIC', 'Mindray BC-Series',
  '{"min": 4000, "max": 10000, "unit": "cells/μL"}',
- '00000000-0000-0000-0000-000000000001'),
-
--- All CBC parameters for reference (Section 2.6)
-('cbc_parameters', 'GENERAL',
- '{
-   "WBC": {"min": 4000, "max": 10000, "unit": "cells/μL"},
-   "RBC_male": {"min": 4.7, "max": 6.1, "unit": "million/μL"},
-   "RBC_female": {"min": 4.2, "max": 5.4, "unit": "million/μL"},
-   "Hb_male": {"min": 14, "max": 18, "unit": "g/dL"},
-   "Hb_female": {"min": 12, "max": 16, "unit": "g/dL"},
-   "HCT_male": {"min": 42, "max": 52, "unit": "%"},
-   "HCT_female": {"min": 37, "max": 47, "unit": "%"},
-   "PLT": {"min": 150000, "max": 350000, "unit": "cells/μL"},
-   "MCV": {"min": 80, "max": 100, "unit": "fL"},
-   "MCH": {"min": 27, "max": 33, "unit": "pg"},
-   "MCHC": {"min": 32, "max": 36, "unit": "g/dL"}
- }',
  '00000000-0000-0000-0000-000000000001');
+

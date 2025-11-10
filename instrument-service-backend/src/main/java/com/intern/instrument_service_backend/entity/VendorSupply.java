@@ -1,5 +1,6 @@
 package com.intern.instrument_service_backend.entity;
 
+import com.intern.instrument_service_backend.entity.commonEnum.VendorSupplyStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,6 +24,10 @@ public class VendorSupply extends AuditableEntity {
     @JoinColumn(name = "vendor_id", nullable = false)
     private Vendor vendor;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reagent_batch_id", nullable = false)
+    private ReagentBatch reagentBatch;
+
     @Column(name = "po_number", nullable = false)
     private String poNumber;
 
@@ -39,7 +44,7 @@ public class VendorSupply extends AuditableEntity {
     private String storageLocation;
 
     @Column(length = 50)
-    private String status = "RECEIVED";
+    private VendorSupplyStatus status = VendorSupplyStatus.PENDING;
 
     private String notes;
 }

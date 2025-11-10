@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -18,7 +20,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity
 @Table(name = "test_runs")
-public class TestRun extends AuditableEntity {
+public class TestRun {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private UUID id;
+
     @Column(name = "run_id", unique = true, nullable = false)
     private String runId;
 
@@ -33,6 +39,7 @@ public class TestRun extends AuditableEntity {
     private Integer totalSamples = 0;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private RunStatus status = RunStatus.PENDING;
 

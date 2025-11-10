@@ -20,10 +20,6 @@ import java.time.LocalDate;
 @Table(name = "reagent_batches")
 public class ReagentBatch extends AuditableEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vendor_supply_id", nullable = false)
-    private VendorSupply vendorSupply;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "reagent_type", nullable = false)
     private ReagentType reagentType;

@@ -21,7 +21,7 @@ public class ReagentUsage extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "run_id", nullable = false)
-    private TestRun testRun; // Changed from runId to testRun for clarity
+    private TestRun testRun;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instrument_id", nullable = false)

@@ -75,25 +75,26 @@ public class ReportServiceImpl implements ReportService {
     @Override
     @Transactional(readOnly = true)
     public List<ReagentConsumptionReportEntryDto> getReagentConsumptionReport(LocalDate startDate, LocalDate endDate, UUID instrumentId, ReagentType reagentType) {
-        log.info("Generating reagent consumption report from {} to {} for instrument {} and reagent type {}", startDate, endDate, instrumentId, reagentType);
-
-        LocalDateTime startDateTime = startDate.atStartOfDay();
-        LocalDateTime endDateTime = endDate.atTime(LocalTime.MAX);
-
-        // This query needs to be more sophisticated, potentially involving custom repository methods or native queries
-        // For simplicity, I'll fetch all usage and filter in memory, which is not efficient for large datasets
-        // A proper implementation would use JPA specifications or custom queries to filter at the DB level
-        List<Object[]> results = reagentUsageRepository.findReagentConsumptionSummary(startDateTime, endDateTime, instrumentId, reagentType);
-
-        return results.stream().map(row -> {
-            ReagentConsumptionReportEntryDto dto = new ReagentConsumptionReportEntryDto();
-            dto.setDate((LocalDate) row[0]);
-            dto.setInstrumentId((UUID) row[1]);
-            dto.setInstrumentName((String) row[2]);
-            dto.setReagentType((ReagentType) row[3]);
-            dto.setTotalQuantityConsumed((Double) row[4]);
-            dto.setUnit((String) row[5]);
-            return dto;
-        }).collect(Collectors.toList());
+//        log.info("Generating reagent consumption report from {} to {} for instrument {} and reagent type {}", startDate, endDate, instrumentId, reagentType);
+//
+//        LocalDateTime startDateTime = startDate.atStartOfDay();
+//        LocalDateTime endDateTime = endDate.atTime(LocalTime.MAX);
+//
+//        // This query needs to be more sophisticated, potentially involving custom repository methods or native queries
+//        // For simplicity, I'll fetch all usage and filter in memory, which is not efficient for large datasets
+//        // A proper implementation would use JPA specifications or custom queries to filter at the DB level
+//        List<Object[]> results = reagentUsageRepository.findReagentConsumptionSummary(startDateTime, endDateTime, instrumentId, reagentType);
+//
+//        return results.stream().map(row -> {
+//            ReagentConsumptionReportEntryDto dto = new ReagentConsumptionReportEntryDto();
+//            dto.setDate((LocalDate) row[0]);
+//            dto.setInstrumentId((UUID) row[1]);
+//            dto.setInstrumentName((String) row[2]);
+//            dto.setReagentType((ReagentType) row[3]);
+//            dto.setTotalQuantityConsumed((Double) row[4]);
+//            dto.setUnit((String) row[5]);
+//            return dto;
+//        }).collect(Collectors.toList());
+        return null;
     }
 }

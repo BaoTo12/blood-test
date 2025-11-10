@@ -26,7 +26,7 @@ public interface RawResultMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "runId", ignore = true)
-    @Mapping(target = "instrumentId", ignore = true)
+    @Mapping(target = "instrument", ignore = true)
     @Mapping(target = "testOrderId", ignore = true)
     @Mapping(target = "barcode", ignore = true)
     @Mapping(target = "hl7Message", ignore = true)
