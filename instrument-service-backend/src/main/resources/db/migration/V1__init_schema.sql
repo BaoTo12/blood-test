@@ -1,7 +1,7 @@
 -- ============================================================================================================================
 -- ENUMS
 -- ============================================================================================================================
-CREATE TYPE instrument_status AS ENUM ('INACTIVE', 'READY', 'MAINTENANCE');
+CREATE TYPE instrument_status AS ENUM ('INACTIVE', 'READY', 'MAINTENANCE', 'PROCESSING');
 CREATE TYPE reagent_status AS ENUM ('INSTALLED', 'IN_USE', 'NOT_IN_USE', 'EXPIRED', 'REMOVED');
 CREATE TYPE config_scope AS ENUM ('GENERAL', 'SPECIFIC');
 CREATE TYPE reagent_type AS ENUM ('DILUENT', 'LYSING', 'STAINING', 'CLOTTING', 'CLEANER');
@@ -102,6 +102,7 @@ CREATE TABLE test_runs (
   operator_id UUID NOT NULL, -- who runs
   total_samples INT NOT NULL DEFAULT 0,
   status run_status NOT NULL DEFAULT 'PENDING',
+  reagent_type reagent_type NOT NULL,
   
   -- Timestamps
   started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -119,6 +120,15 @@ CREATE INDEX idx_test_runs_instrument ON test_runs(instrument_id);
 CREATE INDEX idx_test_runs_status ON test_runs(status);
 CREATE INDEX idx_test_runs_started_at ON test_runs(started_at DESC);
 
+-- ============================================================================================================================
+-- TEST RUN ORDER --> used to stories barcode and test orders that are related to a specific test run
+-- ============================================================================================================================
+CREATE TABLE test_run_orders(
+    test_run_id UUID NOT NULL REFERENCES test_runs(id),
+    test_order_id UUID NOT NULL,
+    barcode TEXT NOT NULL,
+    PRIMARY KEY(test_run_id, test_order_id)
+);
 -- ============================================================================================================================
 -- RAW RESULTS TABLE
 -- ============================================================================================================================

@@ -1,5 +1,6 @@
 package com.intern.instrument_service_backend.entity;
 
+import com.intern.instrument_service_backend.entity.commonEnum.ReagentType;
 import com.intern.instrument_service_backend.entity.commonEnum.RunStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -11,6 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Setter
@@ -31,6 +33,11 @@ public class TestRun {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instrument_id", nullable = false)
     private Instrument instrument;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "reagent_type", nullable = false)
+    private ReagentType reagentType;
 
     @Column(name = "operator_id", nullable = false)
     private UUID operatorId;

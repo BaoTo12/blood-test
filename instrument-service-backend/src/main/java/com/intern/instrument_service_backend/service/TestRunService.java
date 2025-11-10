@@ -9,7 +9,7 @@ import com.intern.instrument_service_backend.dto.responses.TestRunResponseDto;
 import java.util.UUID;
 
 public interface TestRunService {
-    TestRunResponseDto startTestRun(TestRunCreateDto dto);
-    RawResultResponseDto processSample(UUID runId, RawResultCreateDto dto);
+    TestRunResponseDto createTestRun(TestRunCreateDto dto);
+    RawResultResponseDto processTestRun(UUID runId, RawResultCreateDto dto);
     TestRunResponseDto endTestRun(UUID runId, TestRunEndDto dto);
 }

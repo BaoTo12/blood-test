@@ -17,4 +17,5 @@ public class TestRunResponseDto {
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
     private String notes;
+    private java.util.List<TestRunOrderResponseDto> testOrders;
 }

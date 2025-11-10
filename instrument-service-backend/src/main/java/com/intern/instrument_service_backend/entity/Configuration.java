@@ -33,6 +33,7 @@ public class Configuration {
     @Id
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private ConfigScope scope;
 
     @Column(name = "instrument_model")

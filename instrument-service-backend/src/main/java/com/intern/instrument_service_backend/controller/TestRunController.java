@@ -21,15 +21,15 @@ public class TestRunController {
 
     private final TestRunService testRunService;
 
-    @PostMapping("/start")
-    public ResponseEntity<TestRunResponseDto> startTestRun(@Valid @RequestBody TestRunCreateDto dto) {
-        TestRunResponseDto testRunResponse = testRunService.startTestRun(dto);
+    @PostMapping
+    public ResponseEntity<TestRunResponseDto> createTestRun(@Valid @RequestBody TestRunCreateDto dto) {
+        TestRunResponseDto testRunResponse = testRunService.createTestRun(dto);
         return new ResponseEntity<>(testRunResponse, HttpStatus.CREATED);
     }
 
     @PostMapping("/{runId}/process-sample")
-    public ResponseEntity<RawResultResponseDto> processSample(@PathVariable UUID runId, @Valid @RequestBody RawResultCreateDto dto) {
-        RawResultResponseDto rawResultResponse = testRunService.processSample(runId, dto);
+    public ResponseEntity<RawResultResponseDto> processTestRun(@PathVariable UUID runId, @Valid @RequestBody RawResultCreateDto dto) {
+        RawResultResponseDto rawResultResponse = testRunService.processTestRun(runId, dto);
         return new ResponseEntity<>(rawResultResponse, HttpStatus.CREATED);
     }
 
